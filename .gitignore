@@ -1,0 +1,7 @@
+/target/
+/job-automation.mv.db
+/job-automation.trace.db
+/application-local.yml
+*.pdf
+.venv/
+__pycache__/

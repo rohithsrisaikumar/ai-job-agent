@@ -1,0 +1,14 @@
+package com.example.jobautomation.job;
+
+import java.time.OffsetDateTime;
+
+public record JobMatch(
+        String source,
+        String company,
+        String title,
+        String location,
+        OffsetDateTime postedAt,
+        String experienceRange,
+        String url
+) {
+}

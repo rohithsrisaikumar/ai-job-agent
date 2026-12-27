@@ -1,0 +1,47 @@
+spring:
+  config:
+    import: optional:file:./application-local.yml
+  application:
+    name: job-application-automation
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+job-pipeline:
+  enabled: ${JOB_PIPELINE_ENABLED:false}
+  poll-interval-ms: ${JOB_POLL_INTERVAL_MS:10800000}
+  freshness-days: 7
+
+greenhouse:
+  api-url: https://boards-api.greenhouse.io/v1/boards
+  board-tokens: ${GREENHOUSE_BOARD_TOKENS:}
+
+jobspy:
+  enabled: ${JOBSPY_ENABLED:false}
+  python-executable: ${JOBSPY_PYTHON:.venv/bin/python}
+  script-path: scripts/jobspy_pull.py
+  sites: ${JOBSPY_SITES:naukri,indeed,zip_recruiter,glassdoor,seek,hellowork,bayt,bdjobs}
+
+job-mail:
+  enabled: ${JOB_MAIL_ENABLED:false}
+  recipient: ${JOB_EMAIL_TO:}
+
+server:
+  address: 127.0.0.1
+
+application-agent:
+  enabled: ${APPLICATION_AGENT_ENABLED:true}
+  resume-path: ${APPLICATION_RESUME_PATH:./Rohith_Resume.pdf}
+  resume-sharing-consent: ${RESUME_SHARING_CONSENT:true}
+  ai:
+    base-url: ${AI_BASE_URL:https://api.groq.com/openai/v1}
+    model: ${AI_MODEL:openai/gpt-oss-120b}
+    api-key: ${AI_API_KEY:}

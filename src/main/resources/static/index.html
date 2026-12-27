@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile-based job searches</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f3f5f9;
+    }
+    body {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    h1 { margin-bottom: 8px; }
+    .intro, .note { color: #536078; line-height: 1.5; }
+    #searches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    article {
+      padding: 20px;
+      border: 1px solid #dfe4ee;
+      border-radius: 12px;
+      background: white;
+    }
+    article h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    article h3 { margin: 0 0 12px; font-size: 1rem; }
+    code {
+      display: block;
+      overflow-wrap: anywhere;
+      padding: 10px;
+      border-radius: 6px;
+      background: #f3f5f9;
+    }
+    a {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 9px 14px;
+      border-radius: 6px;
+      background: #2457c5;
+      color: white;
+      text-decoration: none;
+    }
+    a:focus-visible { outline: 3px solid #85a9ff; outline-offset: 2px; }
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: #2457c5;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+    #status { margin-top: 20px; }
+    #pull-status { color: #536078; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Job searches for your profile</h1>
+    <p class="intro">
+      Searches are based on your Java/Spring Boot backend and GenAI/RAG/Python experience,
+      with Bengaluru and 4+ years used where the site supports those filters.
+    </p>
+    <p class="note">
+      These links open the job sites; this page does not scrape listings, use your account,
+      or submit applications. Review results on each site.
+    </p>
+    <p id="status" role="status">Loading searches…</p>
+    <section id="searches" aria-live="polite"></section>
+    <section>
+      <h2>Job pull</h2>
+      <p class="note">Pulls configured JobSpy and Greenhouse sources, applies profile and freshness filters, and emails matching new jobs when mail is configured.</p>
+      <button id="pull-button" type="button">Pull jobs now</button>
+      <p id="pull-status" role="status"></p>
+      <ul id="pull-results"></ul>
+    </section>
+  </main>
+  <script>
+    const status = document.querySelector("#status");
+    const searches = document.querySelector("#searches");
+    const pullStatus = document.querySelector("#pull-status");
+    const pullResults = document.querySelector("#pull-results");
+
+    fetch("/api/jobs/search-links")
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Search links request failed (${response.status})`);
+        }
+        return response.json();
+      })
+      .then(links => {
+        for (const item of links) {
+          const card = document.createElement("article");
+          const platform = document.createElement("h2");
+          const role = document.createElement("h3");
+          const query = document.createElement("code");
+          const instructions = document.createElement("p");
+          const link = document.createElement("a");
+
+          platform.textContent = item.platform;
+          role.textContent = item.role;
+          query.textContent = item.query;
+          instructions.textContent = item.instructions;
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = `Search on ${item.platform}`;
+
+          card.append(platform, role, query, instructions, link);
+          searches.append(card);
+        }
+        status.textContent = `${links.length} profile-based searches ready.`;
+      })
+      .catch(error => {
+        status.textContent = error.message;
+      });
+
+    document.querySelector("#pull-button").addEventListener("click", async () => {
+      pullStatus.textContent = "Pulling configured Greenhouse boards…";
+      pullResults.replaceChildren();
+      try {
+        const response = await fetch("/api/jobs/pull", { method: "POST" });
+        if (!response.ok) {
+          throw new Error(`Job pull failed (${response.status})`);
+        }
+        const result = await response.json();
+        pullStatus.textContent = `${result.status}: ${result.message}`;
+        for (const job of result.matchingJobs) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = job.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = `${job.title} — ${job.companyBoard} — ${job.location}`;
+          item.append(link);
+          pullResults.append(item);
+        }
+      } catch (error) {
+        pullStatus.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
