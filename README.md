@@ -1,5 +1,7 @@
 # CareerPilot
 
+An agentic workflow for job discovery and application assistance.
+
 CareerPilot is a Spring Boot 3 app that pulls jobs using Python JobSpy and configured public Greenhouse company boards, filters recent Bengaluru/India/remote listings against a resume's Java/Spring Boot and GenAI/RAG/Python skills, and emails matches through Gmail SMTP. Job listings are processed in memory only; the app has no job database.
 
 ## Requirements
